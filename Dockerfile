@@ -17,9 +17,9 @@ RUN cd frontend && npm install && npx vite build
 
 RUN sed -i 's/\r$//' deploy/start.sh && chmod +x deploy/start.sh
 
-# Switch to production mode and cap runtime RAM for Render's 512MB free tier
+# Switch to production mode and set balanced runtime RAM for Render's 512MB free tier
 ENV NODE_ENV=production \
-    NODE_OPTIONS="--max-old-space-size=220"
+    NODE_OPTIONS="--max-old-space-size=320"
 
 EXPOSE 10000
 CMD ["sh", "deploy/start.sh"]
