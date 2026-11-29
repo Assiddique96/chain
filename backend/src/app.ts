@@ -1,4 +1,6 @@
 import express from "express";
+import fs from "fs";
+import path from "path";
 import helmet from "helmet";
 import cors from "cors";
 import cookieParser from "cookie-parser";
@@ -32,4 +34,12 @@ app.use("/api/audit", auditRouter);
 app.use("/api/settings", settingsRouter);
 app.use("/api/reports", reportsRouter);
 app.use("/api", (_req, res) => res.status(404).json({ error: "Not found" }));
+
+// Optional single-origin deployment: if the front end has been built, serve it from this server
+// (used by the Docker/Render setup so cookies stay same-origin). Does nothing in local development.
+const frontendDist = path.resolve(__dirname, "../../frontend/dist");
+if (fs.existsSync(path.join(frontendDist, "index.html"))) {
+  app.use(express.static(frontendDist));
+  app.get("*", (_req, res) => res.sendFile(path.join(frontendDist, "index.html")));
+}
 app.use(errorHandler);
