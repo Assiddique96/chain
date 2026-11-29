@@ -1,6 +1,6 @@
 # Single-container demo image: Hardhat local chain + API + built web app (for Render's free tier).
 # The chain, database schema and demo accounts are rebuilt on every start (see deploy/start.sh).
-FROM node:20-bookworm-slim
+FROM node:22-bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
 
 ENV HARDHAT_DISABLE_TELEMETRY_PROMPT=true \
@@ -10,7 +10,7 @@ ENV HARDHAT_DISABLE_TELEMETRY_PROMPT=true \
 WORKDIR /app
 COPY . .
 
-# Remove any host node_modules/package-lock.json in contracts so npm installs native Linux bindings (@nomicfoundation/edr-linux-x64-gnu)
+# Install clean Linux bindings for Hardhat / EDR on Node 22
 RUN cd contracts && rm -rf node_modules package-lock.json && npm install && npx hardhat compile
 RUN cd backend && npm install && npx prisma generate
 RUN cd frontend && npm install && npx vite build
