@@ -10,8 +10,8 @@ ENV HARDHAT_DISABLE_TELEMETRY_PROMPT=true \
 WORKDIR /app
 COPY . .
 
-# Install with dev dependencies on purpose: the API runs through tsx and Hardhat is a dev dependency.
-RUN cd contracts && npm install && npx hardhat compile
+# Remove any host node_modules/package-lock.json in contracts so npm installs native Linux bindings (@nomicfoundation/edr-linux-x64-gnu)
+RUN cd contracts && rm -rf node_modules package-lock.json && npm install && npx hardhat compile
 RUN cd backend && npm install && npx prisma generate
 RUN cd frontend && npm install && npx vite build
 
