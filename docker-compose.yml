@@ -1,0 +1,15 @@
+# PostgreSQL for local development only. Credentials come from .env
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-fcng}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_local}
+      POSTGRES_DB: ${POSTGRES_DB:-fcng}
+    ports:
+      - "5432:5432"
+    volumes:
+      - fcng_pgdata:/var/lib/postgresql/data
+volumes:
+  fcng_pgdata:

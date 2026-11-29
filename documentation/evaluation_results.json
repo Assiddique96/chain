@@ -1,0 +1,587 @@
+{
+  "generatedAt": "2026-11-25T20:04:12.546Z",
+  "environment": {
+    "node": "v24.14.0",
+    "os": "Windows_NT 10.0.26200",
+    "cpus": 8,
+    "api": "http://localhost:4000/api",
+    "evalRuns": 10,
+    "latencyRuns": 20,
+    "chain": {
+      "chainId": 31337,
+      "contract": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "network": "Local development blockchain (Hardhat) - proof of concept, not a production network"
+    }
+  },
+  "summary": {
+    "total": 52,
+    "passed": 52,
+    "failed": 0,
+    "authorizationTests": {
+      "total": 12,
+      "passed": 12
+    }
+  },
+  "tests": [
+    {
+      "id": "AUTH-01",
+      "name": "All four demo roles can log in",
+      "expected": "4 x HTTP 200",
+      "actual": "200,200,200,200",
+      "passed": true
+    },
+    {
+      "id": "AUTH-02",
+      "name": "Wrong password is rejected",
+      "expected": "HTTP 401",
+      "actual": "HTTP 401",
+      "passed": true
+    },
+    {
+      "id": "RBAC-00",
+      "name": "Unauthenticated request to protected endpoint is rejected",
+      "expected": "HTTP 401",
+      "actual": "HTTP 401",
+      "passed": true
+    },
+    {
+      "id": "CHAIN-00",
+      "name": "Local blockchain reachable and gateway authorised",
+      "expected": "connected + authorised",
+      "actual": "true/true",
+      "passed": true
+    },
+    {
+      "id": "CASE-01",
+      "name": "Investigator creates a case",
+      "expected": "HTTP 201",
+      "actual": "HTTP 201",
+      "passed": true
+    },
+    {
+      "id": "CASE-02",
+      "name": "Duplicate case reference is rejected",
+      "expected": "HTTP 409",
+      "actual": "HTTP 409",
+      "passed": true
+    },
+    {
+      "id": "USER-01",
+      "name": "Administrator creates a user",
+      "expected": "HTTP 201",
+      "actual": "HTTP 201",
+      "passed": true
+    },
+    {
+      "id": "EVID-01",
+      "name": "Evidence registration succeeds",
+      "expected": "HTTP 201",
+      "actual": "HTTP 201",
+      "passed": true
+    },
+    {
+      "id": "HASH-01",
+      "name": "Server SHA-256 equals independently calculated SHA-256",
+      "expected": "d323559aa6ba7ea78f86192676fce027f5430127040dc7a6768c080eb4e369f3",
+      "actual": "d323559aa6ba7ea78f86192676fce027f5430127040dc7a6768c080eb4e369f3",
+      "passed": true
+    },
+    {
+      "id": "CHAIN-01",
+      "name": "Registration recorded in a real blockchain transaction",
+      "expected": "CONFIRMED + txHash",
+      "actual": "CONFIRMED 0x99294ca52c",
+      "passed": true
+    },
+    {
+      "id": "CHAIN-02",
+      "name": "Transaction can be inspected directly on the node and decodes to registerEvidence",
+      "expected": "success / registerEvidence",
+      "actual": "success / registerEvidence",
+      "passed": true
+    },
+    {
+      "id": "EVID-02",
+      "name": "Upload of a disallowed file type (.exe) is rejected",
+      "expected": "HTTP 400",
+      "actual": "HTTP 400",
+      "passed": true
+    },
+    {
+      "id": "EVID-03",
+      "name": "File whose content does not match its extension (.pdf) is rejected",
+      "expected": "HTTP 400",
+      "actual": "HTTP 400",
+      "passed": true
+    },
+    {
+      "id": "RBAC-01",
+      "name": "Analyst cannot register evidence",
+      "expected": "HTTP 403",
+      "actual": "HTTP 403",
+      "passed": true
+    },
+    {
+      "id": "RBAC-02",
+      "name": "Auditor cannot initiate a transfer",
+      "expected": "HTTP 403",
+      "actual": "HTTP 403",
+      "passed": true
+    },
+    {
+      "id": "RBAC-03",
+      "name": "Analyst cannot initiate a transfer",
+      "expected": "HTTP 403",
+      "actual": "HTTP 403",
+      "passed": true
+    },
+    {
+      "id": "RBAC-04",
+      "name": "Investigator cannot list users",
+      "expected": "HTTP 403",
+      "actual": "HTTP 403",
+      "passed": true
+    },
+    {
+      "id": "RBAC-05",
+      "name": "Investigator cannot run integrity verification",
+      "expected": "HTTP 403",
+      "actual": "HTTP 403",
+      "passed": true
+    },
+    {
+      "id": "RBAC-06",
+      "name": "Admin cannot register evidence",
+      "expected": "HTTP 403",
+      "actual": "HTTP 403",
+      "passed": true
+    },
+    {
+      "id": "RBAC-07",
+      "name": "Investigator cannot read the audit trail",
+      "expected": "HTTP 403",
+      "actual": "HTTP 403",
+      "passed": true
+    },
+    {
+      "id": "RBAC-08",
+      "name": "Another investigator cannot see evidence outside their cases",
+      "expected": "HTTP 404",
+      "actual": "HTTP 404",
+      "passed": true
+    },
+    {
+      "id": "RBAC-09",
+      "name": "Another investigator cannot transfer someone else's evidence",
+      "expected": "HTTP 404",
+      "actual": "HTTP 404",
+      "passed": true
+    },
+    {
+      "id": "XFER-01",
+      "name": "Investigator initiates transfer",
+      "expected": "HTTP 201",
+      "actual": "HTTP 201",
+      "passed": true
+    },
+    {
+      "id": "XFER-02",
+      "name": "Transfer request recorded on-chain",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "passed": true
+    },
+    {
+      "id": "XFER-03",
+      "name": "Custodian does not change until the transfer is accepted",
+      "expected": "Ibrahim Investigator",
+      "actual": "Ibrahim Investigator",
+      "passed": true
+    },
+    {
+      "id": "XFER-04",
+      "name": "Receiving analyst is notified",
+      "expected": ">=1 unread",
+      "actual": "1",
+      "passed": true
+    },
+    {
+      "id": "XFER-05",
+      "name": "Sender cannot accept their own transfer",
+      "expected": "HTTP 404",
+      "actual": "HTTP 404",
+      "passed": true
+    },
+    {
+      "id": "XFER-06",
+      "name": "Analyst accepts the transfer",
+      "expected": "HTTP 200",
+      "actual": "HTTP 200",
+      "passed": true
+    },
+    {
+      "id": "XFER-07",
+      "name": "Acceptance recorded on-chain",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "passed": true
+    },
+    {
+      "id": "XFER-08",
+      "name": "Database custodian updated to the analyst after acceptance",
+      "expected": "Amaka Analyst",
+      "actual": "Amaka Analyst",
+      "passed": true
+    },
+    {
+      "id": "XFER-09",
+      "name": "Accepted transfer cannot be accepted twice",
+      "expected": "HTTP 409",
+      "actual": "HTTP 409",
+      "passed": true
+    },
+    {
+      "id": "EXAM-01",
+      "name": "Analyst records an examination",
+      "expected": "HTTP 201",
+      "actual": "HTTP 201",
+      "passed": true
+    },
+    {
+      "id": "EXAM-02",
+      "name": "Examination recorded on-chain",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "passed": true
+    },
+    {
+      "id": "EXAM-03",
+      "name": "Non-custodian investigator cannot record an examination",
+      "expected": "HTTP 403",
+      "actual": "HTTP 403",
+      "passed": true
+    },
+    {
+      "id": "VERIFY-01",
+      "name": "Unmodified stored evidence verifies",
+      "expected": "VERIFIED",
+      "actual": "VERIFIED",
+      "passed": true
+    },
+    {
+      "id": "VERIFY-02",
+      "name": "Modified copy is detected as INTEGRITY_MISMATCH",
+      "expected": "INTEGRITY_MISMATCH",
+      "actual": "INTEGRITY_MISMATCH",
+      "passed": true
+    },
+    {
+      "id": "VERIFY-03",
+      "name": "Original registered hash is never overwritten by a mismatch",
+      "expected": "d323559aa6ba7ea78f86192676fce027f5430127040dc7a6768c080eb4e369f3",
+      "actual": "d323559aa6ba7ea78f86192676fce027f5430127040dc7a6768c080eb4e369f3",
+      "passed": true
+    },
+    {
+      "id": "VERIFY-04",
+      "name": "Stored original still verifies after the modified-copy test",
+      "expected": "VERIFIED",
+      "actual": "VERIFIED",
+      "passed": true
+    },
+    {
+      "id": "VERIFY-05",
+      "name": "Single-bit modifications detected (10 random flips) with no false alarms on 10 pristine copies",
+      "expected": "100% accuracy",
+      "actual": "100%",
+      "passed": true
+    },
+    {
+      "id": "TAMPER-01",
+      "name": "SIMULATED tampering of the stored file is detected",
+      "expected": "INTEGRITY_MISMATCH",
+      "actual": "INTEGRITY_MISMATCH",
+      "passed": true
+    },
+    {
+      "id": "TAMPER-02",
+      "name": "Evidence is flagged and the hash is preserved",
+      "expected": "FLAGGED + original hash preserved",
+      "actual": "FLAGGED + original hash preserved",
+      "passed": true
+    },
+    {
+      "id": "TAMPER-03",
+      "name": "SIMULATED missing file gives VERIFICATION_UNAVAILABLE",
+      "expected": "VERIFICATION_UNAVAILABLE",
+      "actual": "VERIFICATION_UNAVAILABLE",
+      "passed": true
+    },
+    {
+      "id": "TAMPER-04",
+      "name": "SIMULATED database/blockchain disagreement gives RECORD_INCONSISTENCY",
+      "expected": "RECORD_INCONSISTENCY",
+      "actual": "RECORD_INCONSISTENCY",
+      "passed": true
+    },
+    {
+      "id": "AUDIT-01",
+      "name": "Security audit events were created for mismatch and inconsistency",
+      "expected": ">=2 CRITICAL",
+      "actual": "13",
+      "passed": true
+    },
+    {
+      "id": "FAIL-01",
+      "name": "SIMULATED chain outage is reported as FAILED, never as committed",
+      "expected": "FAILED",
+      "actual": "FAILED",
+      "passed": true
+    },
+    {
+      "id": "FAIL-02",
+      "name": "Safe retry commits the failed transaction",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "passed": true
+    },
+    {
+      "id": "FAIL-03",
+      "name": "A confirmed transaction cannot be retried (no duplicates)",
+      "expected": "HTTP 409",
+      "actual": "HTTP 409",
+      "passed": true
+    },
+    {
+      "id": "HIST-01",
+      "name": "Custody history contains all workflow events in order",
+      "expected": "REGISTERED > TRANSFER_INITIATED > TRANSFER_ACCEPTED > EXAMINATION > VERIFICATION",
+      "actual": "REGISTERED > TRANSFER_INITIATED > TRANSFER_ACCEPTED > EXAMINATION > VERIFICATION",
+      "passed": true
+    },
+    {
+      "id": "HIST-02",
+      "name": "Every event matches its on-chain record",
+      "expected": "0 non-matching",
+      "actual": "0 non-matching",
+      "passed": true
+    },
+    {
+      "id": "REPORT-01",
+      "name": "Chain-of-custody PDF generated",
+      "expected": "HTTP 200 + %PDF",
+      "actual": "HTTP 200",
+      "passed": true
+    },
+    {
+      "id": "REPORT-02",
+      "name": "Integrity PDF generated",
+      "expected": "HTTP 200 + %PDF",
+      "actual": "HTTP 200",
+      "passed": true
+    },
+    {
+      "id": "LAT-01",
+      "name": "20 complete workflows (register, transfer, accept, examine, verify) run without error",
+      "expected": "0 failures",
+      "actual": "0 failures",
+      "passed": true
+    }
+  ],
+  "measurements": {
+    "chain": {
+      "chainId": 31337,
+      "contract": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "network": "Local development blockchain (Hardhat) - proof of concept, not a production network"
+    },
+    "hashTiming": [
+      {
+        "size": "1 KB",
+        "n": 10,
+        "mean": 0.02,
+        "median": 0.01,
+        "min": 0.01,
+        "max": 0.06
+      },
+      {
+        "size": "100 KB",
+        "n": 10,
+        "mean": 0.24,
+        "median": 0.24,
+        "min": 0.23,
+        "max": 0.25
+      },
+      {
+        "size": "1 MB",
+        "n": 10,
+        "mean": 2.94,
+        "median": 2.69,
+        "min": 2.36,
+        "max": 4.05
+      },
+      {
+        "size": "10 MB",
+        "n": 10,
+        "mean": 24.52,
+        "median": 24.4,
+        "min": 23.97,
+        "max": 25.48
+      }
+    ],
+    "registration": {
+      "totalMs": 140,
+      "hashMs": 0.089,
+      "confirmationMs": 115,
+      "endToEndMs": 147.5
+    },
+    "transferInitiate": {
+      "totalMs": 106,
+      "confirmationMs": 89
+    },
+    "transferAccept": {
+      "totalMs": 176,
+      "confirmationMs": 164
+    },
+    "examination": {
+      "confirmationMs": 111
+    },
+    "verification": {
+      "endToEndMs": 189.5,
+      "durationMs": 24
+    },
+    "accuracy": {
+      "samplesPerClass": 10,
+      "truePositives": 10,
+      "trueNegatives": 10,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "accuracyPct": 100,
+      "verificationMs": {
+        "n": 20,
+        "mean": 164.89,
+        "median": 166.87,
+        "min": 114.1,
+        "max": 251.5
+      }
+    },
+    "history": {
+      "events": 27
+    },
+    "reports": {
+      "custodyMs": 242.8,
+      "integrityMs": 165.7,
+      "custodyBytes": 8104,
+      "integrityBytes": 3277
+    },
+    "registrationTimes": {
+      "n": 2,
+      "mean": 129.66,
+      "median": 147.49,
+      "min": 111.83,
+      "max": 147.49
+    },
+    "confirmationTimes": {
+      "n": 5,
+      "mean": 114.2,
+      "median": 111,
+      "min": 89,
+      "max": 164
+    },
+    "latency": {
+      "runs": 20,
+      "failures": 0,
+      "rows": [
+        [
+          "Evidence registration (API call incl. hashing, storage, DB and chain)",
+          {
+            "n": 20,
+            "mean": 136.58,
+            "median": 130.62,
+            "min": 98.55,
+            "max": 185.83
+          }
+        ],
+        [
+          "Registration blockchain confirmation",
+          {
+            "n": 20,
+            "mean": 116.4,
+            "median": 114,
+            "min": 83,
+            "max": 156
+          }
+        ],
+        [
+          "Transfer request (API call incl. chain)",
+          {
+            "n": 20,
+            "mean": 143,
+            "median": 135.67,
+            "min": 103.74,
+            "max": 217.09
+          }
+        ],
+        [
+          "Transfer request blockchain confirmation",
+          {
+            "n": 20,
+            "mean": 119,
+            "median": 117,
+            "min": 86,
+            "max": 170
+          }
+        ],
+        [
+          "Transfer acceptance (API call incl. chain)",
+          {
+            "n": 20,
+            "mean": 140.19,
+            "median": 134.38,
+            "min": 111.6,
+            "max": 201.44
+          }
+        ],
+        [
+          "Acceptance blockchain confirmation",
+          {
+            "n": 20,
+            "mean": 113.75,
+            "median": 110,
+            "min": 91,
+            "max": 160
+          }
+        ],
+        [
+          "Examination record (API call incl. chain)",
+          {
+            "n": 20,
+            "mean": 130.58,
+            "median": 128.42,
+            "min": 101.34,
+            "max": 171.9
+          }
+        ],
+        [
+          "Examination blockchain confirmation",
+          {
+            "n": 20,
+            "mean": 114.05,
+            "median": 114,
+            "min": 88,
+            "max": 145
+          }
+        ],
+        [
+          "Integrity verification (API call incl. chain write)",
+          {
+            "n": 20,
+            "mean": 145.65,
+            "median": 137.9,
+            "min": 99.19,
+            "max": 237.19
+          }
+        ]
+      ]
+    }
+  }
+}

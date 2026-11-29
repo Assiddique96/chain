@@ -1,0 +1,314 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Roles are modelled as an enum (four fixed roles); documented in database_design.md
+enum Role {
+  ADMIN
+  INVESTIGATOR
+  ANALYST
+  AUDITOR
+}
+
+enum UserStatus {
+  ACTIVE
+  DISABLED
+}
+
+enum CaseStatus {
+  OPEN
+  CLOSED
+}
+
+enum EvidenceStatus {
+  REGISTERED
+  IN_TRANSIT
+  UNDER_EXAMINATION
+  FLAGGED
+}
+
+enum FileKind {
+  ORIGINAL
+  EXAMINATION_REPORT
+}
+
+enum EventType {
+  REGISTERED
+  TRANSFER_INITIATED
+  TRANSFER_ACCEPTED
+  TRANSFER_REJECTED
+  EXAMINATION
+  VERIFICATION
+  ACCESS
+  REPORT
+  DISPOSITION
+}
+
+enum TransferStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+enum VerificationResult {
+  VERIFIED
+  INTEGRITY_MISMATCH
+  RECORD_INCONSISTENCY
+  VERIFICATION_UNAVAILABLE
+}
+
+enum VerificationSource {
+  STORED_FILE
+  SUBMITTED_COPY
+}
+
+enum ChainStatus {
+  PENDING
+  CONFIRMED
+  FAILED
+}
+
+enum Severity {
+  INFO
+  WARNING
+  CRITICAL
+}
+
+model User {
+  id            String     @id @default(uuid())
+  email         String     @unique
+  name          String
+  passwordHash  String
+  role          Role
+  status        UserStatus @default(ACTIVE)
+  department    String?
+  walletAddress String     @unique
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  lastLoginAt   DateTime?
+
+  casesCreated  Case[]                  @relation("CaseCreator")
+  assignments   CaseAssignment[]
+  evidenceReg   Evidence[]              @relation("EvidenceRegistrar")
+  evidenceHeld  Evidence[]              @relation("EvidenceCustodian")
+  files         EvidenceFile[]
+  custodyActor  CustodyEvent[]          @relation("CustodyActor")
+  transfersOut  TransferRequest[]       @relation("TransferFrom")
+  transfersIn   TransferRequest[]       @relation("TransferTo")
+  examinations  ExaminationRecord[]
+  verifications IntegrityVerification[]
+  auditLogs     AuditLog[]
+  notifications Notification[]
+
+  @@index([role])
+}
+
+model Case {
+  id          String     @id @default(uuid())
+  reference   String     @unique
+  title       String
+  description String
+  category    String
+  agency      String
+  status      CaseStatus @default(OPEN)
+  createdById String
+  createdBy   User       @relation("CaseCreator", fields: [createdById], references: [id])
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  assignments CaseAssignment[]
+  evidence    Evidence[]
+
+  @@index([status])
+}
+
+model CaseAssignment {
+  caseId String
+  userId String
+  case   Case   @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id])
+
+  @@id([caseId, userId])
+}
+
+model Evidence {
+  id                 String         @id @default(uuid())
+  evidenceCode       String         @unique // human-readable ID, also the on-chain identifier
+  caseId             String
+  case               Case           @relation(fields: [caseId], references: [id])
+  name               String
+  description        String
+  category           String
+  originalFilename   String
+  fileType           String
+  fileSize           Int
+  collectionLocation String
+  collectedAt        DateTime
+  collectingOfficer  String
+  collectionMethod   String
+  sourceDescription  String
+  sha256             String         // ORIGINAL hash. Never updated after registration.
+  storageRef         String
+  status             EvidenceStatus @default(REGISTERED)
+  registeredById     String
+  registeredBy       User           @relation("EvidenceRegistrar", fields: [registeredById], references: [id])
+  currentCustodianId String
+  currentCustodian   User           @relation("EvidenceCustodian", fields: [currentCustodianId], references: [id])
+  registeredAt       DateTime       @default(now())
+
+  files         EvidenceFile[]
+  custodyEvents CustodyEvent[]
+  transfers     TransferRequest[]
+  examinations  ExaminationRecord[]
+  verifications IntegrityVerification[]
+
+  @@index([caseId])
+  @@index([currentCustodianId])
+  @@index([status])
+}
+
+model EvidenceFile {
+  id           String   @id @default(uuid())
+  evidenceId   String
+  evidence     Evidence @relation(fields: [evidenceId], references: [id])
+  kind         FileKind
+  filename     String
+  storagePath  String
+  mimeType     String
+  size         Int
+  sha256       String
+  uploadedById String
+  uploadedBy   User     @relation(fields: [uploadedById], references: [id])
+  uploadedAt   DateTime @default(now())
+
+  reports ExaminationRecord[]
+
+  @@index([evidenceId])
+}
+
+model BlockchainTransaction {
+  id             String      @id @default(uuid())
+  kind           String      // contract function name
+  status         ChainStatus @default(PENDING)
+  txHash         String?     @unique
+  blockNumber    Int?
+  eventIndex     Int?
+  payload        Json        // arguments kept so a failed tx can be retried safely
+  error          String?
+  attempts       Int         @default(0)
+  confirmationMs Int?
+  createdAt      DateTime    @default(now())
+  confirmedAt    DateTime?
+
+  custodyEvents CustodyEvent[]
+
+  @@index([status])
+}
+
+model CustodyEvent {
+  id                  String                 @id @default(uuid())
+  evidenceId          String
+  evidence            Evidence               @relation(fields: [evidenceId], references: [id])
+  type                EventType
+  actorId             String
+  actor               User                   @relation("CustodyActor", fields: [actorId], references: [id])
+  previousCustodianId String?
+  newCustodianId      String?
+  description         String
+  evidenceHash        String?
+  blockchainTxId      String?
+  blockchainTx        BlockchainTransaction? @relation(fields: [blockchainTxId], references: [id])
+  createdAt           DateTime               @default(now())
+
+  @@index([evidenceId, createdAt])
+  @@index([type])
+}
+
+model TransferRequest {
+  id           String         @id @default(uuid())
+  evidenceId   String
+  evidence     Evidence       @relation(fields: [evidenceId], references: [id])
+  fromId       String
+  from         User           @relation("TransferFrom", fields: [fromId], references: [id])
+  toId         String
+  to           User           @relation("TransferTo", fields: [toId], references: [id])
+  reason       String
+  status       TransferStatus @default(PENDING)
+  responseNote String?
+  createdAt    DateTime       @default(now())
+  respondedAt  DateTime?
+
+  @@index([evidenceId])
+  @@index([toId, status])
+}
+
+model ExaminationRecord {
+  id           String        @id @default(uuid())
+  evidenceId   String
+  evidence     Evidence      @relation(fields: [evidenceId], references: [id])
+  analystId    String
+  analyst      User          @relation(fields: [analystId], references: [id])
+  startedAt    DateTime
+  endedAt      DateTime
+  activities   String
+  findings     String
+  reportFileId String?
+  reportFile   EvidenceFile? @relation(fields: [reportFileId], references: [id])
+  createdAt    DateTime      @default(now())
+
+  @@index([evidenceId])
+}
+
+model IntegrityVerification {
+  id           String             @id @default(uuid())
+  evidenceId   String
+  evidence     Evidence           @relation(fields: [evidenceId], references: [id])
+  verifiedById String
+  verifiedBy   User               @relation(fields: [verifiedById], references: [id])
+  result       VerificationResult
+  source       VerificationSource
+  originalHash String
+  currentHash  String?
+  chainHash    String?
+  chainTxHash  String?            // transaction of the original registration
+  notes        String?
+  durationMs   Int?
+  createdAt    DateTime           @default(now())
+
+  @@index([evidenceId, createdAt])
+  @@index([result])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  actorId   String?
+  actor     User?    @relation(fields: [actorId], references: [id])
+  action    String
+  entity    String
+  entityId  String?
+  severity  Severity @default(INFO)
+  details   Json?
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([severity])
+  @@index([entity, entityId])
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  message   String
+  link      String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, read])
+}

@@ -1,0 +1,9 @@
+node_modules
+dist
+.env
+backend/storage
+backend/blockchain/deployment.json
+contracts/artifacts
+contracts/cache
+contracts/typechain-types
+documentation/screenshots
